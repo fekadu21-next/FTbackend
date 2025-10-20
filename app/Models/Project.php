@@ -10,7 +10,7 @@ class Project extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'description', 'team_id', 'start_date', 'end_date', 'progress', 'status', 'created_by'
+        'name', 'description', 'team_id', 'start_date', 'end_date',  'status', 'created_by'
     ];
 
     public function team()

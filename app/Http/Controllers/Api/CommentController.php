@@ -62,10 +62,8 @@ public function markCommentsSeen(Request $request)
     $user = $request->user();
     $user->last_seen_comments_at = now();
     $user->save();
-
     return response()->json(['message' => 'Comments marked as seen']);
 }
-
 
     public function store(Request $request, $taskId)
     {

@@ -1,7 +1,5 @@
 <?php
 
-// database/migrations/2025_08_11_000002_create_teams_table.php
-
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,12 +11,11 @@ class CreateTeamsTable extends Migration
         Schema::create('teams', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100);
-            // $table->unsignedBigInteger('team_leader_id')->nullable();
+            $table->unsignedBigInteger('team_leader_id')->nullable();
             $table->text('description')->nullable();
             $table->timestamps();
-
             // Removed foreign key constraint here to avoid circular reference problem
-            // $table->foreign('team_leader_id')->references('id')->on('users')->onDelete('set null');
+            $table->foreign('team_leader_id')->references('id')->on('users')->onDelete('set null');
         });
     }
 

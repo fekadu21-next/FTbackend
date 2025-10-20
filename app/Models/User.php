@@ -1,20 +1,15 @@
 <?php
 
 namespace App\Models;
-
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Auth\Passwords\CanResetPassword as CanResetPasswordTrait;
-
 class User extends Authenticatable implements CanResetPassword
-
 {
     use HasApiTokens, Notifiable, CanResetPasswordTrait;
-
-
     protected $fillable = [
         'name',
         'email',
@@ -33,13 +28,10 @@ class User extends Authenticatable implements CanResetPassword
         'password',
         'remember_token',
     ];
-
     /**
      * Automatically hash password when setting it,
      * but only if it’s not already hashed.
      */
-
-
 public function setPasswordAttribute($value)
 {
     if (!empty($value)) {
@@ -53,8 +45,6 @@ public function setPasswordAttribute($value)
         }
     }
 }
-
-
     /**
      * Get full URL for profile photo or null if not set.
      */
@@ -62,7 +52,6 @@ public function setPasswordAttribute($value)
     {
         return $value ? asset('storage/' . $value) : null;
     }
-
     /**
      * Relationships
      */
@@ -70,18 +59,14 @@ public function setPasswordAttribute($value)
     {
         return $this->belongsTo(Role::class);
     }
-
     public function team()
     {
         return $this->belongsTo(Team::class);
     }
-
     public function comments()
 {
     return $this->hasMany(Comment::class);
 }
-
-
     /**
      * Scope for active users
      */
@@ -89,7 +74,6 @@ public function setPasswordAttribute($value)
     {
         return $query->where('is_active', true);
     }
-
     /**
      * Scope for inactive users
      */

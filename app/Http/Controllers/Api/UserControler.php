@@ -42,6 +42,17 @@ class UserControler extends Controller
         $users = User::with(['role:id,name', 'team:id,name'])->get();
         return response()->json($users->map(fn ($u) => $this->formatUser($u)));
     }
+    public function indexx()
+{
+    // Get only users with role_id = 2 (leaders), with role and team info
+    $users = User::with(['role:id,name', 'team:id,name'])
+                 ->where('role_id', 2)
+                 ->get();
+
+    // Optionally format each user if you have a formatUser function
+    return response()->json($users->map(fn($u) => $this->formatUser($u)));
+}
+
 
     /** POST /api/users  (create) */
 public function store(Request $request)

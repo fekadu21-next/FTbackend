@@ -36,51 +36,62 @@ public function indexx() {
 public function updatee(Request $request, $id)
 {
     // Validate incoming request
-$request->validate([
-    'progress' => 'required|integer|min:0|max:100',
-    'status' => 'required|string|in:Pending,In Progress,Completed',
-]);
+    $request->validate([
+        'status' => 'required|string|in:Pending,In Progress,Completed',
+    ]);
 
     $project = Project::findOrFail($id);
 
-    // Update only the fields sent
-    $project->progress = $request->progress;
+    // Update the status
     $project->status = $request->status;
+
+    // Optionally, recalculate progress based on tasks
+    // Example: if you have a tasks() relationship
+    if ($project->tasks()->exists()) {
+        $totalTasks = $project->tasks()->count();
+        $completedTasks = $project->tasks()->where('status', 'Completed')->count();
+        $project->progress = round(($completedTasks / $totalTasks) * 100);
+    } else {
+        $project->progress = 0; // no tasks yet
+    }
+
     $project->save();
+
+    // Reload project with relationships to return full data
+    $project = Project::with('team', 'creator')->find($project->id);
 
     return response()->json([
         'success' => true,
         'project' => $project
     ]);
 }
-
-
     // Store a new project
-    public function store(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:100',
-            'description' => 'nullable|string',
-            'team_id' => 'nullable|exists:teams,id',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'progress' => 'nullable|integer|min:0|max:100',
-            'status' => 'nullable|in:Pending,In Progress,Completed'
-        ]);
+//   use Illuminate\Support\Facades\Auth; // ✅ make sure this is at the top
 
-        $project = Project::create([
-            'name' => $request->name,
-            'description' => $request->description,
-            'team_id' => $request->team_id,
-            'start_date' => $request->start_date,
-            'end_date' => $request->end_date,
-            'progress' => $request->progress ?? 0,
-            'status' => $request->status ?? 'Pending',
-            'created_by' => Auth::id(), // current logged in user
-        ]);
+public function store(Request $request)
+{
+    // ✅ Validate request data
+    $validated = $request->validate([
+        'name' => 'required|string|max:100',
+        'description' => 'nullable|string',
+        'team_id' => 'nullable|exists:teams,id',
+        'start_date' => 'required|date',
+        'end_date' => 'required|date',
+        'status' => 'nullable|in:Pending,In Progress,Completed',
+    ]);
 
-        return response()->json($project, 201);
-    }
+    // ✅ Automatically assign the current logged-in user
+    $validated['created_by'] = Auth::id();
+
+    // ✅ Create the project safely using validated data
+    $project = Project::create($validated);
+
+    // ✅ Return a clear JSON response
+    return response()->json([
+        'message' => 'Project created successfully',
+        'project' => $project,
+    ], 201);
+}
 
     // Show a single project
     public function show(Project $project)
@@ -106,7 +117,6 @@ $request->validate([
 
         return response()->json($project);
     }
-
     // Delete a project
     public function destroy(Project $project)
     {

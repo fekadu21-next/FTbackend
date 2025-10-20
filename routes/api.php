@@ -35,6 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     // Users CRUD
     Route::get('/users',                [UserControler::class, 'index']);
+    Route::get('/userr',                [UserControler::class, 'indexx']);
     Route::post('/users',               [UserControler::class, 'store']);
     Route::put('/users/{id}',           [UserControler::class, 'update']);
     Route::delete('/users/{id}',        [UserControler::class, 'destroy']);
@@ -79,6 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/tasks/{task}', [TaskController::class, 'update']); // Update task
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
     Route::get('/tasks/metadata', [TaskController::class, 'metadata']);
+     Route::get('/tasks/projectProgress', [TaskController::class, 'projectProgress']);
         // Roles & Teams for dropdowns
     Route::get('/roles', [RoleController::class, 'index']);
     // Route::get('/teams', [TeamController::class, 'index']);

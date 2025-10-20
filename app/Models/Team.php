@@ -6,19 +6,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class Team extends Model
 {
-    protected $fillable = ['name', 'description'];
+    protected $fillable = ['name', 'description', 'leader_id']; // ✅ include leader_id
 
-    // All users in the team
+    /**
+     * All users in the team
+     */
     public function users()
     {
         return $this->hasMany(User::class, 'team_id')->with('role');
     }
 
-    // Only the leader
+    /**
+     * The assigned leader of the team (via leader_id column)
+     */
     public function leader()
     {
-        return $this->hasOne(User::class, 'team_id')
-                    ->whereHas('role', fn($q) => $q->where('id', 2)) // role_id 2 = Leader
-                    ->with('role');
+        return $this->belongsTo(User::class, 'leader_id')->with('role');
     }
 }

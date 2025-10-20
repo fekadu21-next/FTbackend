@@ -8,7 +8,6 @@ use App\Models\TaskHistory;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-
 class TaskHistoryController extends Controller
 {
 public function index(Request $request)
@@ -81,7 +80,6 @@ public function indexx(Request $request)
             $userIds = \App\Models\User::where('team_id', $teamId)->pluck('id');
             $query->whereIn('user_id', $userIds);
         }
-
         // Optional: date range filtering
         if ($request->has('from')) {
             $query->whereDate('changed_at ', '>=', $request->from);
